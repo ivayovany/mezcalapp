@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#2ecc71"/>
+      <stop offset="100%" stop-color="#27ae60"/>
+    </linearGradient>
+  </defs>
+  <!-- background -->
+  <rect width="64" height="64" rx="12" fill="#0f172a"/>
+  <!-- agave shape -->
+  <g transform="translate(32,38)">
+    <!-- center leaf -->
+    <path d="M0 0 C 0 -8 0 -16 0 -24 C 0 -28 2 -32 2 -32 C 2 -32 4 -28 4 -24 C 4 -16 3 -8 0 0 Z" fill="url(#g)"/>
+    <!-- left big leaf -->
+    <path d="M0 0 C -4 -6 -10 -14 -14 -20 C -16 -24 -17 -28 -17 -28 C -17 -28 -12 -26 -9 -22 C -5 -16 -2 -8 0 0 Z" fill="url(#g)"/>
+    <!-- right big leaf -->
+    <path d="M0 0 C 4 -6 10 -14 14 -20 C 16 -24 17 -28 17 -28 C 17 -28 12 -26 9 -22 C 5 -16 2 -8 0 0 Z" fill="url(#g)"/>
+    <!-- small side leaves -->
+    <path d="M0 0 C -3 -4 -7 -9 -9 -13 C -10 -15 -10 -18 -10 -18 C -10 -18 -7 -16 -6 -13 C -4 -9 -2 -4 0 0 Z" fill="url(#g)"/>
+    <path d="M0 0 C 3 -4 7 -9 9 -13 C 10 -15 10 -18 10 -18 C 10 -18 7 -16 6 -13 C 4 -9 2 -4 0 0 Z" fill="url(#g)"/>
+  </g>
+</svg>

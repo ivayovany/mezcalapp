@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Limpieza de Usuario</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 600px;
+            margin: 50px auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #333;
+            margin-bottom: 20px;
+        }
+        input {
+            width: 100%;
+            padding: 10px;
+            margin: 10px 0;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 16px;
+        }
+        button {
+            width: 100%;
+            padding: 12px;
+            background: #dc3545;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            font-size: 16px;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+        button:hover {
+            background: #c82333;
+        }
+        button:disabled {
+            background: #6c757d;
+            cursor: not-allowed;
+        }
+        #resultado {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 4px;
+            display: none;
+        }
+        .success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        .error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        .info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+        pre {
+            background: #f8f9fa;
+            padding: 10px;
+            border-radius: 4px;
+            overflow-x: auto;
+            font-size: 12px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🧹 Limpieza de Usuario Fantasma</h1>
+        <p>Esta herramienta elimina completamente un usuario de Firebase Authentication y Firestore.</p>
+        
+        <label for="email">Correo electrónico del usuario:</label>
+        <input type="email" id="email" placeholder="ejemplo@gmail.com" value="ivanyovany@gmail.com">
+        
+        <button id="btnLimpiar">🗑️ Limpiar Usuario</button>
+        
+        <div id="resultado"></div>
+    </div>
+
+    <script type="module">
+        import { functions, functionsFuncs } from './js/firebase-init.js';
+
+        const btnLimpiar = document.getElementById('btnLimpiar');
+        const emailInput = document.getElementById('email');
+        const resultado = document.getElementById('resultado');
+
+        btnLimpiar.addEventListener('click', async () => {
+            const email = emailInput.value.trim();
+            
+            if (!email) {
+                mostrarResultado('error', 'Por favor ingresa un correo electrónico.');
+                return;
+            }
+
+            btnLimpiar.disabled = true;
+            btnLimpiar.textContent = '⏳ Limpiando...';
+            mostrarResultado('info', 'Ejecutando limpieza...');
+
+            try {
+                // Intento 1: Callable Functions (recomendado)
+                const limpiar = functionsFuncs.httpsCallable(functions, 'limpiarUsuarioFantasma');
+                const result = await limpiar({ email });
+                
+                console.log('Resultado completo:', result.data);
+                
+                let mensaje = `<strong>✅ ${result.data.message}</strong><br><br>`;
+                mensaje += `<strong>Resumen:</strong> ${result.data.summary}<br><br>`;
+                
+                if (result.data.details.auth.deleted) {
+                    mensaje += `✓ Usuario eliminado de Authentication (UID: ${result.data.details.auth.uid})<br>`;
+                } else if (result.data.details.auth.error) {
+                    mensaje += `⚠️ Authentication: ${result.data.details.auth.error}<br>`;
+                }
+                
+                if (result.data.details.firestore.deletedIds.length > 0) {
+                    mensaje += `✓ Documentos eliminados de Firestore: ${result.data.details.firestore.deletedIds.join(', ')}<br>`;
+                } else {
+                    mensaje += `ℹ️ No se encontraron documentos en Firestore.<br>`;
+                }
+                
+                mensaje += `<br><strong>✨ El correo está libre para crear un nuevo usuario.</strong>`;
+                
+                mostrarResultado('success', mensaje);
+                
+            } catch (error) {
+                console.error('Error (callable):', error);
+                // Fallback: usar la versión HTTP directa si el callable falla por 400/invalid-argument
+                try {
+                    const resp = await fetch('https://us-central1-appmezcal.cloudfunctions.net/limpiarUsuarioFantasmaHttp', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ email })
+                    });
+                    const data = await resp.json();
+                    if (!resp.ok) {
+                        throw new Error(data?.error || `HTTP ${resp.status}`);
+                    }
+
+                    let mensaje = `<strong>✅ ${data.message}</strong><br><br>`;
+                    mensaje += `<strong>Resumen:</strong> ${data.summary}<br><br>`;
+                    if (data.details?.auth?.deleted) {
+                        mensaje += `✓ Usuario eliminado de Authentication (UID: ${data.details.auth.uid})<br>`;
+                    } else if (data.details?.auth?.error) {
+                        mensaje += `⚠️ Authentication: ${data.details.auth.error}<br>`;
+                    }
+                    if (Array.isArray(data.details?.firestore?.deletedIds) && data.details.firestore.deletedIds.length > 0) {
+                        mensaje += `✓ Documentos eliminados de Firestore: ${data.details.firestore.deletedIds.join(', ')}<br>`;
+                    } else {
+                        mensaje += `ℹ️ No se encontraron documentos en Firestore.<br>`;
+                    }
+                    mensaje += `<br><strong>✨ El correo está libre para crear un nuevo usuario.</strong>`;
+                    mostrarResultado('success', mensaje);
+                } catch (err2) {
+                    console.error('Error (HTTP fallback):', err2);
+                    let mensajeError = `<strong>❌ Error durante la limpieza:</strong><br>`;
+                    mensajeError += (err2.message || err2);
+                    mostrarResultado('error', mensajeError);
+                }
+            } finally {
+                btnLimpiar.disabled = false;
+                btnLimpiar.textContent = '🗑️ Limpiar Usuario';
+            }
+        });
+
+        function mostrarResultado(tipo, mensaje) {
+            resultado.className = tipo;
+            resultado.innerHTML = mensaje;
+            resultado.style.display = 'block';
+        }
+    </script>
+</body>
+</html>

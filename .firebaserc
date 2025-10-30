@@ -1,0 +1,13 @@
+{
+  "projects": {
+    "default": "appmezcal"
+  },
+  "targets": {},
+  "etags": {
+    "appmezcal": {
+      "extensionInstances": {
+        "firestore-send-email": "9cd731ea242906b0ebba0b28111e8fad72d78cabf54d6885b2ccda8d68d0223a"
+      }
+    }
+  }
+}
